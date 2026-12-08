@@ -44,7 +44,7 @@
     wp.blocks.registerBlockVariation('core/query', {
       name: 'upcoming-events',
       title: 'Upcoming Events',
-      description: 'Events in a rolling date range, sorted by event date.',
+      description: 'Events in a rolling date range, sorted by event date. (Editor preview shows all events; the front end applies this filter range.)',
       icon: 'calendar-alt',
       attributes: {
         namespace: 'upcoming-events/upcoming',
@@ -112,4 +112,34 @@
     };
   }, 'withEventDateRangeControls');
   wp.hooks.addFilter('editor.BlockEdit', 'upcoming-events/date-range-controls', withDateRangeControls);
+
+  if (wp.plugins && (wp.editor || wp.editPost)) {
+    var Panel = (wp.editor && wp.editor.PluginDocumentSettingPanel) ||
+                (wp.editPost && wp.editPost.PluginDocumentSettingPanel);
+    var EventPanel = function () {
+      var postType = wp.data.useSelect(function (select) {
+        return select('core/editor').getCurrentPostType();
+      }, []);
+      var entity = wp.coreData.useEntityProp('postType', 'ue_event', 'meta');
+      if (postType !== 'ue_event' || !Panel) return null;
+      var meta = entity[0] || {};
+      var setMeta = entity[1];
+      function field(key, label, type) {
+        return el(TextControl, {
+          key: key, label: label, type: type, value: meta[key] || '',
+          onChange: function (v) {
+            var next = {}; next[key] = v;
+            setMeta(Object.assign({}, meta, next));
+          }
+        });
+      }
+      return el(Panel, { name: 'ue-event-details', title: 'Event Details' },
+        field('ue_event_date', 'Date', 'date'),
+        field('ue_event_time', 'Time', 'time'),
+        field('ue_event_location', 'Location', 'text')
+      );
+    };
+    wp.plugins.registerPlugin('ue-event-details', { render: EventPanel });
+  }
+
 })(window.wp);

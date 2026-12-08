@@ -14,3 +14,6 @@ Notes:
 - The Query Loop frontend is filtered. The editor's preview may still show past events, because WordPress's REST preview does not automatically pass the variation namespace.
 - Event date/time/location are editable in the Event Details meta box; add them to your theme templates if you want them displayed publicly.
 - The variation provides title and excerpt by default.
+
+## prepare for update
+- zip the whole folder, not just the contents `zip -r upcoming-events.zip upcoming-events -x "*.git*" "*.DS_Store"`
